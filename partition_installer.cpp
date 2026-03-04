@@ -116,11 +116,6 @@ int PartitionInstaller::PerformSanityChecks() {
         LOG(ERROR) << "image size " << size_ << " is negative";
         return IGsiService::INSTALL_ERROR_GENERIC;
     }
-    if (android::gsi::IsGsiRunning()) {
-        LOG(ERROR) << "cannot install gsi inside a live gsi";
-        return IGsiService::INSTALL_ERROR_GENERIC;
-    }
-
     struct statvfs sb;
     if (statvfs(install_dir_.c_str(), &sb)) {
         PLOG(ERROR) << "failed to read file system stats";
