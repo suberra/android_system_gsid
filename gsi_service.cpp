@@ -143,8 +143,15 @@ binder::Status GsiService::openInstall(const std::string& install_dir, int* _aid
     ENFORCE_SYSTEM;
     std::lock_guard<std::mutex> guard(lock_);
     if (IsGsiRunning()) {
-        *_aidl_return = IGsiService::INSTALL_ERROR_GENERIC;
-        return binder::Status::ok();
+        auto target_slot = GetDsuSlot(install_dir);
+        auto active_slot = GetActiveDsuSlot();
+        if (target_slot == active_slot) {
+            LOG(ERROR) << "cannot overwrite the active DSU slot '" << active_slot << "'";
+            *_aidl_return = IGsiService::INSTALL_ERROR_GENERIC;
+            return binder::Status::ok();
+        }
+        LOG(INFO) << "allowing DSU install to inactive slot '" << target_slot
+                  << "' (active: '" << active_slot << "')";
     }
     install_dir_ = install_dir;
     if (int status = ValidateInstallParams(install_dir_)) {
